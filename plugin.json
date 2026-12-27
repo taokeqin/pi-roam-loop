@@ -1,0 +1,7 @@
+{
+	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
+	"name": "taokeqin.loop",
+	"version": "0.1.0",
+	"title": "Pi Roam Loop",
+	"description": "Repeating prompts in a session: fixed-interval loops and self-paced wakeups, run as durable tasks."
+}

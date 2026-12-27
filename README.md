@@ -1,0 +1,51 @@
+# Pi Roam Loop
+
+Repeating prompts in a session: fixed-interval loops and self-paced wakeups, run as durable tasks.
+
+## What it adds
+
+A Pi Roam plugin with four direct model tools, kept to the session's main conversation:
+
+| Tool | What it does |
+| --- | --- |
+| `loop__start({ prompt?, file?, every })` | Starts a fixed-interval loop: `prompt` (and, with `file`, that tasks file's contents) is sent to the agent every `every` (`5m`, `2h`, `1d`; 1 minute to 28 days). Fixed loops expire after 7 days. |
+| `loop__next({ prompt?, file?, delay_seconds, reason? })` | Schedules one dynamic wakeup 60–3600 seconds from now (`delay_seconds` is clamped). At most one pending wakeup per conversation: a new call replaces the previous one. |
+| `loop__stop({ id? })` | Stops one loop by id, or every loop in this conversation. |
+| `loop__list({})` | Lists the conversation's active loops, soonest fire first. |
+
+Each loop is a background Durable task (`taokeqin.loop.job`) sleeping until its next fire. At a fire it admits the prompt into the conversation as a plugin-authored follow-up input (`sender kind="plugin"`, name `Loop`), then arms the next sleep (fixed) or ends (`once`). The conversation's `taokeqin.loop.loops` document is the tools' source of truth; stopping removes the entry and signals the sleeping task to end.
+
+Because the loop is a Durable sleep, it survives a session worker restart and resumes in the same conversation. It only runs while the session's worker is alive (Durable keeps the worker up while a sleep is armed), so it is not a system cron and stops when the session is archived or its work ends.
+
+## `.claude/loop.md` tasks
+
+Both tools accept an optional `file` path, read relative to the conversation's working folder (or absolute), usually `.claude/loop.md`. When present, the loop task reads the file at every fire through the conversation's execution environment (`runtime.env()`):
+
+- the first fire, and any fire after the file changed (by SHA-256 digest), includes the file's full contents (cut at 32,000 characters with a warning);
+- later fires while the file is unchanged include only a short reminder to continue the tasks from its earlier contents;
+- if the file cannot be read at a fire, the delivered message says so and tells the agent not to reschedule the dynamic loop until it can be read.
+
+The tools validate at schedule time that the file is readable (through `api.env`). Without `prompt`, the loop uses `Run the tasks in <file>`.
+
+## `/loop` prompt template
+
+The plugin does not register slash commands itself; Pi Roam offers prompt templates from the working machine's `.md` files. Copy `prompts/loop.md` there:
+
+```sh
+mkdir -p ~/.config/pi/prompts
+cp prompts/loop.md ~/.config/pi/prompts/loop.md
+```
+
+Then typing `/loop 5m check the deploy` runs the prompt now and schedules it every 5 minutes; `/loop check the deploy` runs it now and lets the agent self-pace the next iteration with `loop__next`. `/loop` with no prompt reads `.claude/loop.md` from the working folder and runs its tasks (dynamic pacing), and `/loop 5m` runs them every 5 minutes.
+
+## Develop
+
+Needs Pi Roam's own Node (>= 26.15.1) and `npm install --ignore-scripts`.
+
+```sh
+npm run format
+npm run check
+npm test
+```
+
+The tests start a real test server and session harness: tools `loop__start`, `loop__list`, `loop__stop`, `loop__next` (clamping and replacement), durable delivery into the transcript, repeated fixed-interval fires, stop-while-sleeping, and `.claude/loop.md` delivery (full, changed, unchanged).
