@@ -12,7 +12,7 @@ Install from GitHub (not published on npm yet):
 pi-roam plugin install git:github.com/taokeqin/pi-roam-loop@v0.1.0
 ```
 
-Or add the same source on the Plugins page. The `/loop` prompt template is a separate file: copy `prompts/loop.md` to `~/.config/pi/prompts/loop.md` on the machine your sessions work on (see [below](#loop-prompt-template)).
+Or add the same source on the Plugins page. The `/loop` prompt template is a separate file: copy `prompts/loop.md` to `~/.config/pi/prompts/loop.md` (user-wide, on the machine your sessions work on) or to `.pi/prompts/loop.md` in a project's working folder (project templates beat user ones of the same name; see [below](#loop-prompt-template)).
 
 ## What it adds
 
@@ -41,12 +41,19 @@ The tools validate at schedule time that the file is readable (through `api.env`
 
 ## `/loop` prompt template
 
-The plugin does not register slash commands itself; Pi Roam offers prompt templates from the working machine's `.md` files. Copy `prompts/loop.md` there:
+The plugin does not register slash commands itself; Pi Roam offers prompt templates from the working machine's `.md` files. Copy `prompts/loop.md` as either:
 
 ```sh
+# user-wide (all sessions on this machine)
 mkdir -p ~/.config/pi/prompts
 cp prompts/loop.md ~/.config/pi/prompts/loop.md
+
+# or per project (wins over the user template of the same name)
+mkdir -p .pi/prompts
+cp prompts/loop.md .pi/prompts/loop.md
 ```
+
+Project templates (`.pi/prompts/`) take precedence over user templates (`~/.config/pi/prompts/`) when both define the same name and both template switches are on.
 
 Then typing `/loop 5m check the deploy` runs the prompt now and schedules it every 5 minutes; `/loop check the deploy` runs it now and lets the agent self-pace the next iteration with `loop__next`. `/loop` with no prompt reads `.claude/loop.md` from the working folder and runs its tasks (dynamic pacing), and `/loop 5m` runs them every 5 minutes.
 
