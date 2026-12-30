@@ -31,9 +31,9 @@ Each loop is a background Durable task (`taokeqin.loop.job`) sleeping until its 
 
 Because the loop is a Durable sleep, it survives a session worker restart and resumes in the same conversation. It only runs while the session's worker is alive (Durable keeps the worker up while a sleep is armed), so it is not a system cron and stops when the session is archived or its work ends.
 
-## `.claude/loop.md` tasks
+## `.claude/loop.md` / `.agents/loop.md` tasks
 
-Both tools accept an optional `file` path, read relative to the conversation's working folder (or absolute), usually `.claude/loop.md`. When present, the loop task reads the file at every fire through the conversation's execution environment (`runtime.env()`):
+Both tools accept an optional `file` path, read relative to the conversation's working folder (or absolute), usually `.claude/loop.md`. The `/loop` prompt template with no prompt checks `.claude/loop.md` first, then `.agents/loop.md`; any other path works when passed as `file` explicitly. When present, the loop task reads the file at every fire through the conversation's execution environment (`runtime.env()`):
 
 - the first fire, and any fire after the file changed (by SHA-256 digest), includes the file's full contents (cut at 32,000 characters with a warning);
 - later fires while the file is unchanged include only a short reminder to continue the tasks from its earlier contents;
@@ -57,7 +57,7 @@ cp prompts/loop.md .pi/prompts/loop.md
 
 Project templates (`.pi/prompts/`) take precedence over user templates (`~/.config/pi/prompts/`) when both define the same name and both template switches are on.
 
-Then typing `/loop 5m check the deploy` runs the prompt now and schedules it every 5 minutes; `/loop check the deploy` runs it now and lets the agent self-pace the next iteration with `loop__next`. `/loop` with no prompt reads `.claude/loop.md` from the working folder and runs its tasks (dynamic pacing), and `/loop 5m` runs them every 5 minutes.
+Then typing `/loop 5m check the deploy` runs the prompt now and schedules it every 5 minutes; `/loop check the deploy` runs it now and lets the agent self-pace the next iteration with `loop__next`. `/loop` with no prompt reads `.claude/loop.md` (or `.agents/loop.md` if the former is absent) from the working folder and runs its tasks (dynamic pacing), and `/loop 5m` runs them every 5 minutes.
 
 ## Develop
 
