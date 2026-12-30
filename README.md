@@ -2,6 +2,8 @@
 
 Repeating prompts in a session: fixed-interval loops and self-paced wakeups, run as durable tasks.
 
+Pi Roam Loop brings Claude Code's `/loop` workflow to Pi Roam — fixed-interval loops, self-paced wakeups and `.claude/loop.md` tasks — implemented natively on Pi Roam's Durable tasks and harness tools, not as a wrapper around Claude Code.
+
 ## Install
 
 Requires Pi Roam `^1.10.0` (the plugin uses Pi Roam's Durable tasks, harness tools and execution environments).
