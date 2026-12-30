@@ -2,6 +2,18 @@
 
 Repeating prompts in a session: fixed-interval loops and self-paced wakeups, run as durable tasks.
 
+## Install
+
+Requires Pi Roam `^1.10.0` (the plugin uses Pi Roam's Durable tasks, harness tools and execution environments).
+
+Install from GitHub (not published on npm yet):
+
+```sh
+pi-roam plugin install git:github.com/taokeqin/pi-roam-loop@v0.1.0
+```
+
+Or add the same source on the Plugins page. The `/loop` prompt template is a separate file: copy `prompts/loop.md` to `~/.config/pi/prompts/loop.md` on the machine your sessions work on (see [below](#loop-prompt-template)).
+
 ## What it adds
 
 A Pi Roam plugin with four direct model tools, kept to the session's main conversation:

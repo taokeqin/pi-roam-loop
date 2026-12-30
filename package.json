@@ -1,6 +1,16 @@
 {
 	"name": "@taokeqin/pi-roam-loop",
 	"version": "0.1.0",
+	"description": "Repeating prompts in a Pi Roam session: fixed-interval loops and self-paced wakeups, run as durable tasks.",
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/taokeqin/pi-roam-loop.git"
+	},
+	"homepage": "https://github.com/taokeqin/pi-roam-loop#readme",
+	"bugs": {
+		"url": "https://github.com/taokeqin/pi-roam-loop/issues"
+	},
 	"type": "module",
 	"exports": {
 		"./contract": "./contract.ts"
